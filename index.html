@@ -1,47 +1,236 @@
-<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a32"><title>40Hz サウンド体験</title>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>40Hz オルゴール</title>
+<meta name="claude:search" content="スマホ向けの音声アプリ。やさしいオルゴールの音色の中に40Hzの振幅変調（ガンマ波帯のうなり）を紛れ込ませて、長時間でも聞きやすく再生する。再生ボタン、音量・変調の深さのスライダー、スリープタイマーがある。暗いナイトテーマで、バイノーラル／アイソクロニックトーン系のリラックス・集中用ジェネレーターに近い。">
 <style>
-:root{color-scheme:dark;--bg:#0b1224;--panel:#172541;--text:#f4f7ff;--muted:#adbad2;--blue:#78c3ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px;display:grid;place-items:center;background:radial-gradient(ellipse at top,#203963,#0b1224 65%);color:var(--text);font-family:system-ui,sans-serif}
-main{width:min(100%,540px);background:#141f38;border:1px solid #ffffff20;border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 20px 60px #0006}
-header{text-align:center}.eyebrow{color:var(--blue);letter-spacing:.16em;font-size:.75rem;font-weight:700}h1{margin:8px 0}.sub{color:var(--muted);font-size:.9rem}
-.disc{width:142px;height:142px;border-radius:50%;margin:22px auto;display:grid;place-items:center;background:radial-gradient(circle,#39577e,#142541);border:1px solid #78c3ff66;box-shadow:0 0 36px #438fe033;font-size:2.7rem}
-.control{background:#1b2947;border-radius:14px;padding:15px;margin:12px 0}.head{display:flex;justify-content:space-between;margin-bottom:10px}label{font-weight:650}output{color:var(--blue)}
-select{width:100%;padding:12px;background:#101a30;color:white;border:1px solid #ffffff30;border-radius:10px;font:inherit}input{width:100%;accent-color:var(--blue)}
-.hint{font-size:.76rem;color:var(--muted);line-height:1.5;margin:8px 0 0}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}button{padding:14px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}.primary{background:linear-gradient(135deg,#8bd2ff,#438fe0);color:#07172b}.secondary{background:#293958;color:white;border:1px solid #ffffff20}button:disabled{opacity:.45}.status{text-align:center;color:#7de0b2;min-height:1.5em;margin:14px 0 5px}.timer{text-align:center;font-size:1.3rem;font-weight:750;font-variant-numeric:tabular-nums}.notice{margin-top:20px;padding:14px;background:#ffffff09;border:1px solid #ffffff20;border-radius:12px;color:var(--muted);font-size:.78rem;line-height:1.7}.notice strong{color:white}footer{text-align:center;color:#8190ad;font-size:.72rem;margin-top:14px}
-</style></head><body><main>
-<header><div class="eyebrow">40 HZ AUDIO EXPERIENCE</div><h1>40Hz サウンド体験</h1><div class="sub">オルゴールのメロディーに40Hz変調を加えます</div></header>
-<div class="disc">♫</div>
-<div class="control"><div class="head"><label for="song">メロディー</label></div><select id="song"><option value="jingle">ジングルベル（オルゴール風）</option><option value="silent">きよしこの夜（オルゴール風）</option><option value="beep">シンプルなビープ音</option></select><p class="hint">市販の録音音源は使わず、ブラウザ内で音を合成します。</p></div>
-<div class="control"><div class="head"><label for="volume">全体の音量</label><output id="volout">5%</output></div><input id="volume" type="range" min="0" max="20" value="5"><p class="hint">端末側の音量も低めに設定してください。</p></div>
-<div class="control"><div class="head"><label for="depth">40Hz変調の強さ</label><output id="depout">10%</output></div><input id="depth" type="range" min="0" max="20" value="10"><p class="hint">0%は変調なし。数値を上げるほど音量の周期的な揺れが強くなります。</p></div>
-<div class="control"><div class="head"><label for="duration">再生時間</label></div><select id="duration"><option value="5">5分</option><option value="10" selected>10分</option><option value="20">20分</option><option value="30">30分</option></select></div>
-<div class="buttons"><button class="primary" id="start">▶ 再生</button><button class="secondary" id="pause" disabled>一時停止</button><button class="secondary" id="stop" disabled style="grid-column:1/-1">■ 停止</button></div>
-<div class="status" id="status" role="status" aria-live="polite">曲を選んで「再生」を押してください</div><div class="timer" id="timer">10:00</div>
-<div class="notice"><strong>大切な注意</strong><br>このアプリは40Hz振幅変調音を体験するもので、認知症の予防・治療効果を示すものではありません。音楽を40Hzで変調する方式は、研究で用いられる特定の刺激条件と同一とは限らず、効果も確認されていません。小音量から始め、不快感、耳鳴り、頭痛、めまいなどがあれば直ちに停止してください。</div>
-<footer>音声は端末内で生成されます。音声データの送信はありません。</footer>
-</main>
+:root{--bg:#10131c;--card:#1a1f2d;--ink:#e9e6df;--mute:#9aa0b4;--acc:#f0c36d;--acc2:#7fb2d9;--line:#2a3144}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1b2236 0%,var(--bg) 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:460px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:19px;font-weight:600;margin:6px 0 2px;letter-spacing:.04em;text-align:center}
+.sub{color:var(--mute);font-size:12.5px;text-align:center;margin-bottom:8px}
+.stage{display:flex;flex-direction:column;align-items:center;margin:14px 0 6px}
+.orb{position:relative;width:170px;height:170px;border-radius:50%;border:0;cursor:pointer;color:#1a1408;background:radial-gradient(circle at 35% 30%,#ffe3a6,var(--acc) 60%,#c9953a);box-shadow:0 0 0 0 rgba(240,195,109,.0),0 10px 40px rgba(240,195,109,.25);font-size:20px;font-weight:700;letter-spacing:.1em;transition:transform .15s}
+.orb:active{transform:scale(.96)}
+.orb.on{animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(240,195,109,.35),0 10px 40px rgba(240,195,109,.25)}50%{box-shadow:0 0 0 26px rgba(240,195,109,0),0 10px 60px rgba(240,195,109,.45)}}
+.status{margin-top:14px;font-size:14px;color:var(--mute);min-height:20px;font-variant-numeric:tabular-nums}
+</style>
+<div class="wrap">
+  <h1>40Hz オルゴール</h1>
+  <div class="sub">オルゴールの音に40Hzのゆらぎを溶かし込みます</div>
+  <div class="stage">
+    <button class="orb" id="orb" aria-label="再生・停止">再生</button>
+    <div class="status" id="status">イヤホン推奨・小さめの音量で</div>
+  </div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--acc2);font-weight:600;letter-spacing:.06em}
+.row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;margin:10px 0}
+.row label{font-size:14px}
+.row output{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+.row small{grid-column:1/-1;color:var(--mute);font-size:11.5px;line-height:1.5;margin-top:-2px}
+input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 13px;border-radius:999px;font-size:14px;cursor:pointer}
+.chip.sel{background:var(--acc);color:#1a1408;border-color:var(--acc);font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:10px 0}
+.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--acc)}
+.chk small{display:block;color:var(--mute);font-size:11.5px;line-height:1.5}
+details{margin-top:14px;color:var(--mute);font-size:12.5px;line-height:1.75}
+summary{cursor:pointer;color:var(--ink);font-size:13px}
+details p{margin:8px 0}
+</style>
+  <div class="card">
+    <h2>ミックス</h2>
+    <div class="row"><label for="vMaster">全体の音量</label><output id="oMaster"></output>
+      <input type="range" id="vMaster" min="0" max="100" value="45"></div>
+    <div class="row"><label for="vMusic">オルゴール</label><output id="oMusic"></output>
+      <input type="range" id="vMusic" min="0" max="100" value="80"></div>
+    <div class="row"><label for="vDepth">オルゴールの40Hz変調</label><output id="oDepth"></output>
+      <input type="range" id="vDepth" min="0" max="100" value="60">
+      <small>音量を毎秒40回ゆらす深さ。大きいほど40Hz成分が強く、少し「ビリビリ」します。</small></div>
+    <div class="row"><label for="vPad">40Hzパッド（持続音）</label><output id="oPad"></output>
+      <input type="range" id="vPad" min="0" max="100" value="40">
+      <small>オルゴールの下で鳴り続ける柔らかい和音。音が途切れても40Hzが途切れません。</small></div>
+    <div class="row"><label for="vPure">40Hz純音（低音）</label><output id="oPure"></output>
+      <input type="range" id="vPure" min="0" max="100" value="0">
+      <small>ヘッドホンや低音が出るスピーカー向け。スマホ本体のスピーカーではほぼ聞こえません。</small></div>
+  </div>
+
+  <div class="card">
+    <h2>スリープタイマー</h2>
+    <div class="chips" id="timers"></div>
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="kBg" checked><span>画面ロック中も再生（実験的）<small>音が出ない場合はオフにして再生し直してください。</small></span></label>
+    <label class="chk"><input type="checkbox" id="kWake"><span>再生中は画面を消さない<small>ロックで止まってしまう端末向け。電池は減ります。</small></span></label>
+  </div>
+
+  <details>
+    <summary>しくみと注意</summary>
+    <p>スマホの小さなスピーカーは40Hzの低音をほとんど出せません。そこでこのアプリは、オルゴールとパッドの<b>音量を毎秒40回ゆらす</b>（振幅変調）ことで、40Hzのリズムを音の中に作っています。イヤホンやヘッドホンで聞くのがおすすめです。</p>
+    <p>オルゴールの旋律はペンタトニックで自動生成され、同じフレーズを少しずつ変えながら繰り返すので、長く聞いても飽きにくく疲れにくい設計です。</p>
+    <p>40Hz音刺激の効果は研究段階で、日常のアプリで同じ効果が得られると確認されているわけではありません。リラックスや作業用BGMとして、無理のない音量でお楽しみください。不快感があるときは止めてください。</p>
+  </details>
+</div>
+
 <script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id),song=$('song'),volume=$('volume'),depth=$('depth'),duration=$('duration');
-let ctx=null,master=null,base=null,mod=null,modGain=null,state='stopped',endAt=0,left=0,tick=null,sched=null,startAt=0,index=0,loop=0,chosen='';
-const beat=.34, melodies={
-jingle:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]],
-silent:[[67,2],[69,2],[67,2],[64,2],[67,2],[69,2],[67,2],[64,2],[74,2],[74,2],[71,4],[72,2],[72,2],[67,4],[69,2],[69,2],[72,2],[71,2],[69,2],[67,2],[69,2],[67,2],[64,4]],
-beep:[[76,1],[76,1],[76,1],[76,1],[76,1],[76,1],[76,1],[76,1]]
-};
-const hz=n=>440*Math.pow(2,(n-69)/12),fmt=ms=>{let s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-function labels(){ $('volout').textContent=volume.value+'%';$('depout').textContent=depth.value+'%';if(master&&ctx)master.gain.setTargetAtTime(volume.value/100,ctx.currentTime,.04);if(base&&modGain&&ctx){base.offset.setTargetAtTime(1-depth.value/100,ctx.currentTime,.04);modGain.gain.setTargetAtTime(depth.value/100,ctx.currentTime,.04)}}
-function note(n,t,d,level){let f=hz(n),o=ctx.createOscillator(),o2=ctx.createOscillator(),e=ctx.createGain(),g=ctx.createGain();o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.756;g.gain.value=level;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(1,t+.008);e.gain.exponentialRampToValueAtTime(.001,t+Math.max(.06,d*.88));o.connect(e);o2.connect(e);e.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+d+.03);o2.stop(t+d+.03)}
-function scheduleOne(i,t){let [n,b]=melodies[chosen][i],d=b*beat;if(chosen==='beep')note(n,t,Math.min(.16,d*.55),.5);else{note(n,t,d*.92,.32);note(n+12,t+.008,d*.48,.07)}}
-function ahead(){if(state!=='playing'||!ctx)return;let seq=melodies[chosen],total=seq.reduce((s,x)=>s+x[1]*beat,0),h=ctx.currentTime+.22;while(true){let t=startAt+loop*total+seq.slice(0,index).reduce((s,x)=>s+x[1]*beat,0);if(t>h)break;scheduleOne(index,Math.max(t,ctx.currentTime+.012));if(++index>=seq.length){index=0;loop++}}}
-function makeAudio(){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('このブラウザはWeb Audio APIに対応していません');ctx=new AC();master=ctx.createGain();master.gain.value=volume.value/100;master.connect(ctx.destination);base=ctx.createConstantSource();base.offset.value=1-depth.value/100;modGain=ctx.createGain();modGain.gain.value=depth.value/100;mod=ctx.createOscillator();mod.frequency.value=40;base.connect(master.gain);mod.connect(modGain);modGain.connect(master.gain);base.start();mod.start()}
-function clear(){if(tick)clearInterval(tick);if(sched)clearInterval(sched);tick=sched=null}
-async function dispose(){clear();if(ctx){try{await ctx.close()}catch(e){}}ctx=master=base=modGain=mod=null}
-function timerUpdate(){let ms=state==='playing'?Math.max(0,endAt-Date.now()):left;$('timer').textContent=fmt(ms);if(state==='playing'&&ms<=0)stop(true)}
-async function play(){try{if(state==='paused'&&ctx){await ctx.resume();state='playing';endAt=Date.now()+left}else{if(ctx)await dispose();makeAudio();await ctx.resume();chosen=song.value;startAt=ctx.currentTime+.12;index=0;loop=0;left=Number(duration.value)*60000;endAt=Date.now()+left;state='playing'}$('status').textContent='再生中です。心地よい音量に調整してください';$('start').disabled=true;$('start').textContent='▶ 再生';$('pause').disabled=false;$('stop').disabled=false;song.disabled=true;duration.disabled=true;clear();ahead();sched=setInterval(ahead,80);tick=setInterval(timerUpdate,250);timerUpdate()}catch(e){$('status').textContent=e.message;await dispose()}}
-async function pause(){if(state!=='playing'||!ctx)return;left=Math.max(0,endAt-Date.now());await ctx.suspend();state='paused';clear();$('status').textContent='一時停止中です';$('start').disabled=false;$('start').textContent='▶ 再開';$('pause').disabled=true;timerUpdate()}
-async function stop(done=false){await dispose();state='stopped';left=0;$('start').disabled=false;$('start').textContent='▶ 再生';$('pause').disabled=true;$('stop').disabled=true;song.disabled=false;duration.disabled=false;$('timer').textContent='00:00';$('status').textContent=done?'設定した時間が終了しました':'停止しました'}
-volume.addEventListener('input',labels);depth.addEventListener('input',labels);duration.addEventListener('change',()=>{if(state==='stopped')$('timer').textContent=fmt(duration.value*60000)});$('start').onclick=play;$('pause').onclick=pause;$('stop').onclick=()=>stop(false);window.addEventListener('pagehide',()=>{clear();if(ctx)ctx.close()});labels();$('timer').textContent=fmt(duration.value*60000);
+(()=>{
+const $=id=>document.getElementById(id);
+const store={get(){try{return JSON.parse(localStorage.getItem('hz40box')||'{}')}catch(e){return{}}},set(o){try{localStorage.setItem('hz40box',JSON.stringify(o))}catch(e){}}};
+const S=Object.assign({timer:60},store.get());
+const sliders=['Master','Music','Depth','Pad','Pure'];
+sliders.forEach(k=>{const el=$('v'+k);if(S['v'+k]!=null)el.value=S['v'+k];});
+const TIMERS=[[0,'なし'],[15,'15分'],[30,'30分'],[60,'60分'],[90,'90分'],[120,'2時間']];
+const tbox=$('timers');
+TIMERS.forEach(([m,l])=>{const b=document.createElement('button');b.className='chip'+(S.timer===m?' sel':'');b.textContent=l;b.type='button';
+  b.onclick=()=>{S.timer=m;[...tbox.children].forEach(c=>c.classList.remove('sel'));b.classList.add('sel');save();if(playing){timerEnd=m?Date.now()+m*60000:0;}};tbox.appendChild(b);});
+if(S.kBg!=null)$('kBg').checked=S.kBg; if(S.kWake)$('kWake').checked=S.kWake;
+function save(){sliders.forEach(k=>S['v'+k]=+$('v'+k).value);S.kBg=$('kBg').checked;S.kWake=$('kWake').checked;store.set(S);}
+
+let ctx=null,N={},playing=false,timerEnd=0,sched=null,tick=null,nextT=0,stepI=0,phrase=[],rep=0,audioEl=null,wake=null,starting=false;
+const val=k=>+$('v'+k).value/100;
+function labels(){sliders.forEach(k=>$('o'+k).textContent=Math.round(val(k)*100)+'%');}
+
+// ---- 音の構築 ----
+function impulse(c,sec,decay){const len=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);}return b;}
+function build(){
+  const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();N={};
+  const g=()=>ctx.createGain();
+  N.master=g();N.master.gain.value=0;
+  N.lim=ctx.createDynamicsCompressor();N.lim.threshold.value=-14;N.lim.knee.value=12;N.lim.ratio.value=10;N.lim.attack.value=.004;N.lim.release.value=.25;
+  N.master.connect(N.lim);
+  // 40Hz LFO
+  N.lfo=ctx.createOscillator();N.lfo.type='sine';N.lfo.frequency.value=40;
+  // オルゴール系統
+  N.musicIn=g();N.musicIn.gain.value=val('Music');
+  const dry=g();dry.gain.value=.75;const wet=g();wet.gain.value=.5;
+  const conv=ctx.createConvolver();conv.buffer=impulse(ctx,2.8,2.6);
+  const mix=g();
+  N.musicIn.connect(dry);dry.connect(mix);N.musicIn.connect(conv);conv.connect(wet);wet.connect(mix);
+  N.musicMod=g();const d=val('Depth');N.musicMod.gain.value=1-d/2;
+  N.lfoMusic=g();N.lfoMusic.gain.value=d/2;N.lfo.connect(N.lfoMusic);N.lfoMusic.connect(N.musicMod.gain);
+  mix.connect(N.musicMod);N.musicMod.connect(N.master);
+  // パッド（常時100%変調）
+  N.padVol=g();N.padVol.gain.value=val('Pad');
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.Q.value=.3;
+  [[261.63,.09],[392.0,.07],[523.25,.05],[329.63,.04]].forEach(([f,a],i)=>{
+    const o=ctx.createOscillator();o.type='sine';o.frequency.value=f;o.detune.value=(i%2?4:-4);
+    const og=g();og.gain.value=a;o.connect(og);og.connect(lp);o.start();});
+  N.padMod=g();N.padMod.gain.value=.5;
+  N.lfoPad=g();N.lfoPad.gain.value=.5;N.lfo.connect(N.lfoPad);N.lfoPad.connect(N.padMod.gain);
+  lp.connect(N.padVol);N.padVol.connect(N.padMod);N.padMod.connect(N.reverbSend=g());
+  N.reverbSend.gain.value=1;N.reverbSend.connect(N.master);
+  // 40Hz純音
+  N.pure=ctx.createOscillator();N.pure.type='sine';N.pure.frequency.value=40;
+  N.pureVol=g();N.pureVol.gain.value=val('Pure')*.6;N.pure.connect(N.pureVol);N.pureVol.connect(N.master);
+  N.lfo.start();N.pure.start();
+  // 出力
+  let viaEl=false;
+  if($('kBg').checked){
+    try{
+      const sd=ctx.createMediaStreamDestination();N.lim.connect(sd);
+      audioEl=audioEl||document.createElement('audio');audioEl.srcObject=sd.stream;audioEl.setAttribute('playsinline','');
+      const p=audioEl.play();if(p&&p.catch)p.catch(()=>{N.lim.disconnect();N.lim.connect(ctx.destination);});
+      viaEl=true;
+    }catch(e){viaEl=false;}
+  }
+  if(!viaEl)N.lim.connect(ctx.destination);
+}
+const SC=[0,2,4,7,9];
+const midi=i=>72+SC[i%5]+12*Math.floor(i/5)-12*0; // i=0 -> C5
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function pluck(t,f,v){
+  const pan=ctx.createStereoPanner?ctx.createStereoPanner():null;if(pan){pan.pan.value=(Math.random()-.5)*.6;pan.connect(N.musicIn);}
+  const out=pan||N.musicIn;
+  const dur=Math.max(.9,2.6-f/1000*.9);
+  [[1,v*.30,dur],[2.0,v*.07,dur*.4],[5.4,v*.045,.14],[8.9,v*.015,.06]].forEach(([r,a,dd])=>{
+    const o=ctx.createOscillator();o.type='sine';o.frequency.value=f*r;
+    const e=ctx.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.003);e.gain.exponentialRampToValueAtTime(.0001,t+dd);
+    o.connect(e);e.connect(out);o.start(t);o.stop(t+dd+.05);});
+}
+function newPhrase(){const p=[];let i=4+Math.floor(Math.random()*3);
+  for(let k=0;k<8;k++){
+    if(k>0&&Math.random()<.16){p.push(null);continue;}
+    const mv=[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)];i=Math.min(9,Math.max(1,i+mv));p.push(i);}
+  return p;}
+function mutate(p){const q=p.slice();const k=1+Math.floor(Math.random()*7);q[k]=Math.min(9,Math.max(1,(q[k]==null?5:q[k])+(Math.random()<.5?-1:1)));return q;}
+function schedule(){
+  if(!ctx)return;
+  const step=.52;
+  if(nextT<ctx.currentTime)nextT=ctx.currentTime+.1;
+  while(nextT<ctx.currentTime+10){
+    if(stepI%8===0){ if(!phrase.length||rep>=3){phrase=newPhrase();rep=0;}else{phrase=mutate(phrase);} rep++;
+      pluck(nextT,hz(60),.55); } // 低めのルート
+    const n=phrase[stepI%8];
+    if(n!=null)pluck(nextT,hz(midi(n)),.75+Math.random()*.25);
+    stepI++;nextT+=step;
+  }
+}
+
+// ---- 操作 ----
+function apply(){
+  if(!ctx)return;const t=ctx.currentTime,tc=.08;
+  N.musicIn.gain.setTargetAtTime(val('Music'),t,tc);
+  const d=val('Depth');N.musicMod.gain.setTargetAtTime(1-d/2,t,tc);N.lfoMusic.gain.setTargetAtTime(d/2,t,tc);
+  N.padVol.gain.setTargetAtTime(val('Pad'),t,tc);
+  N.pureVol.gain.setTargetAtTime(val('Pure')*.6,t,tc);
+  if(timerEnd===0||timerEnd-Date.now()>20000)N.master.gain.setTargetAtTime(val('Master'),t,tc);
+}
+sliders.forEach(k=>$('v'+k).addEventListener('input',()=>{labels();apply();save();}));
+$('kBg').addEventListener('change',save);
+$('kWake').addEventListener('change',async()=>{save();if(playing)await setWake();});
+async function setWake(){try{if(wake){await wake.release();wake=null;}if($('kWake').checked&&navigator.wakeLock&&playing)wake=await navigator.wakeLock.request('screen');}catch(e){}}
+
+async function start(){
+  if(playing||starting)return;starting=true;
+  try{
+    build();await ctx.resume();
+    phrase=[];rep=0;stepI=0;nextT=ctx.currentTime+.3;schedule();
+    sched=setInterval(schedule,400);
+    N.master.gain.setTargetAtTime(val('Master'),ctx.currentTime,.8);
+    playing=true;timerEnd=S.timer?Date.now()+S.timer*60000:0;
+    $('orb').textContent='停止';$('orb').classList.add('on');
+    tick=setInterval(onTick,500);onTick();setWake();
+    if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'40Hz オルゴール',artist:'ガンマ・オルゴール'});
+      navigator.mediaSession.setActionHandler('play',()=>start());navigator.mediaSession.setActionHandler('pause',()=>stop());}catch(e){}}
+  }catch(e){$('status').textContent='再生を開始できませんでした';}
+  starting=false;
+}
+function stop(){
+  if(!playing)return;playing=false;
+  clearInterval(sched);clearInterval(tick);
+  const c=ctx,m=N.master;
+  try{m.gain.cancelScheduledValues(c.currentTime);m.gain.setTargetAtTime(0,c.currentTime,.25);}catch(e){}
+  setTimeout(()=>{try{c.close();}catch(e){}if(audioEl){try{audioEl.pause();audioEl.srcObject=null;}catch(e){}}},1200);
+  ctx=null;
+  $('orb').textContent='再生';$('orb').classList.remove('on');
+  $('status').textContent='停止中';setWake();
+}
+function onTick(){
+  if(!playing)return;
+  if(timerEnd){
+    const rem=timerEnd-Date.now();
+    if(rem<=0){stop();$('status').textContent='タイマーで停止しました';return;}
+    if(rem<20000)N.master.gain.setTargetAtTime(val('Master')*rem/20000,ctx.currentTime,.4);
+    const s=Math.ceil(rem/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
+    $('status').textContent='再生中 ・ 残り '+(h?h+':'+String(mm).padStart(2,'0'):mm)+':'+String(ss).padStart(2,'0');
+  }else $('status').textContent='再生中 ・ 40Hz';
+}
+$('orb').addEventListener('click',()=>playing?stop():start());
+document.addEventListener('visibilitychange',()=>{if(playing&&document.visibilityState==='visible'){setWake();if(ctx&&ctx.state==='suspended')ctx.resume();}});
+labels();
 })();
-</script></body></html>
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
