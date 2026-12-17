@@ -1,308 +1,47 @@
 <!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a32">
-  <meta name="description" content="40Hz振幅変調音をブラウザで生成・再生する体験用アプリです。">
-  <title>40Hz サウンド体験</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1224; --panel: #141f38; --panel2: #1b2947;
-      --text: #f4f7ff; --muted: #aab6d0; --blue: #67b7ff;
-      --line: rgba(255,255,255,.12); --green: #7de0b2;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; padding: 24px 16px;
-      display: grid; place-items: center;
-      background: radial-gradient(ellipse at 50% 0%, #203963 0%, var(--bg) 58%);
-      color: var(--text); font-family: system-ui, -apple-system, "Noto Sans JP", sans-serif;
-    }
-    main { width: min(100%, 540px); }
-    .app {
-      background: rgba(20,31,56,.94); border: 1px solid var(--line);
-      border-radius: 26px; padding: clamp(20px, 5vw, 34px);
-      box-shadow: 0 24px 80px rgba(0,0,0,.35);
-    }
-    header { text-align: center; }
-    .eyebrow { color: var(--blue); font-size: .78rem; letter-spacing: .16em; font-weight: 700; }
-    h1 { margin: 8px 0 4px; font-size: clamp(1.7rem, 6vw, 2.35rem); }
-    .subtitle { color: var(--muted); margin: 0; font-size: .92rem; }
-    .frequency {
-      margin: 26px auto 20px; width: 178px; height: 178px; border-radius: 50%;
-      display: grid; place-items: center; text-align: center;
-      background: radial-gradient(circle, #1d416b 0%, #142b4d 58%, #101b32 100%);
-      border: 1px solid rgba(103,183,255,.45);
-      box-shadow: 0 0 45px rgba(65,155,255,.18), inset 0 0 25px rgba(103,183,255,.12);
-    }
-    .frequency strong { display: block; font-size: 3.3rem; line-height: 1; letter-spacing: -.06em; }
-    .frequency span { color: #c8dcf8; font-size: .8rem; }
-    .visualizer {
-      height: 66px; display: flex; align-items: center; justify-content: center;
-      gap: 5px; margin: 0 auto 24px;
-    }
-    .bar { width: 5px; height: 12px; border-radius: 8px; background: var(--blue); opacity: .7; }
-    .visualizer.playing .bar { animation: pulse .65s ease-in-out infinite alternate; }
-    .bar:nth-child(3n) { animation-delay: -.2s; }
-    .bar:nth-child(3n + 1) { animation-delay: -.4s; }
-    @keyframes pulse { from { height: 9px; opacity: .45; } to { height: 54px; opacity: 1; } }
-    .controls { display: grid; gap: 18px; }
-    .control { background: var(--panel2); padding: 16px; border-radius: 16px; }
-    .control-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-    label { font-weight: 650; }
-    output { color: var(--blue); font-variant-numeric: tabular-nums; }
-    input[type=range] { width: 100%; accent-color: var(--blue); }
-    select {
-      width: 100%; padding: 12px 14px; border-radius: 11px;
-      border: 1px solid var(--line); color: var(--text); background: #101a30; font: inherit;
-    }
-    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
-    button {
-      border: 0; border-radius: 14px; padding: 15px 12px; font: inherit;
-      font-weight: 750; cursor: pointer; min-height: 52px;
-    }
-    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    .primary { background: linear-gradient(135deg, #72c5ff, #438fe0); color: #06152a; }
-    .secondary { background: #293958; color: var(--text); border: 1px solid var(--line); }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .status { text-align: center; margin: 16px 0 0; color: var(--green); min-height: 1.5em; font-size: .9rem; }
-    .timer { text-align: center; margin-top: 8px; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .notice {
-      margin-top: 22px; padding: 15px; border-radius: 14px;
-      background: rgba(255,255,255,.045); border: 1px solid var(--line);
-      color: var(--muted); font-size: .8rem; line-height: 1.75;
-    }
-    .notice strong { color: var(--text); }
-    footer { text-align: center; color: #8190ad; font-size: .75rem; margin: 16px 0 0; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
-  </style>
-</head>
-<body>
-<main>
-  <section class="app" aria-labelledby="title">
-    <header>
-      <div class="eyebrow">40 HZ AUDIO EXPERIENCE</div>
-      <h1 id="title">40Hz サウンド体験</h1>
-      <p class="subtitle">40Hz振幅変調音をブラウザで生成します</p>
-    </header>
-
-    <div class="frequency" aria-label="変調周波数 40 ヘルツ">
-      <div><strong>40</strong><span>Hz MODULATION</span></div>
-    </div>
-
-    <div class="visualizer" id="visualizer" aria-hidden="true">
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
-      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
-    </div>
-
-    <div class="controls">
-      <div class="control">
-        <div class="control-head">
-          <label for="volume">音量</label>
-          <output id="volumeValue" for="volume">5%</output>
-        </div>
-        <input id="volume" type="range" min="0" max="20" value="5" step="1">
-      </div>
-      <div class="control">
-        <div class="control-head">
-          <label for="duration">再生時間</label>
-        </div>
-        <select id="duration">
-          <option value="5">5分</option>
-          <option value="10" selected>10分</option>
-          <option value="20">20分</option>
-          <option value="30">30分</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="buttons">
-      <button class="primary" id="start">▶ 再生</button>
-      <button class="secondary" id="pause" disabled>一時停止</button>
-      <button class="secondary" id="stop" disabled style="grid-column: 1 / -1">■ 停止</button>
-    </div>
-    <p class="status" id="status" role="status" aria-live="polite">再生するには「再生」を押してください</p>
-    <div class="timer" id="timer" aria-label="残り時間">10:00</div>
-
-    <aside class="notice">
-      <strong>ご利用上の注意</strong><br>
-      このアプリは40Hz振幅変調音を体験するためのもので、認知症の予防・治療効果を示すものではありません。音量は小さめから始め、イヤホン・ヘッドホンでは特に控えめにしてください。不快感、耳鳴り、頭痛、めまいなどが出た場合は直ちに停止してください。運転中など、周囲への注意が必要な場面では使用しないでください。
-    </aside>
-  </section>
-  <footer>音声は端末内で生成されます。音声データの送信はありません。</footer>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a32"><title>40Hz サウンド体験</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1224;--panel:#172541;--text:#f4f7ff;--muted:#adbad2;--blue:#78c3ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:22px 14px;display:grid;place-items:center;background:radial-gradient(ellipse at top,#203963,#0b1224 65%);color:var(--text);font-family:system-ui,sans-serif}
+main{width:min(100%,540px);background:#141f38;border:1px solid #ffffff20;border-radius:24px;padding:clamp(20px,5vw,32px);box-shadow:0 20px 60px #0006}
+header{text-align:center}.eyebrow{color:var(--blue);letter-spacing:.16em;font-size:.75rem;font-weight:700}h1{margin:8px 0}.sub{color:var(--muted);font-size:.9rem}
+.disc{width:142px;height:142px;border-radius:50%;margin:22px auto;display:grid;place-items:center;background:radial-gradient(circle,#39577e,#142541);border:1px solid #78c3ff66;box-shadow:0 0 36px #438fe033;font-size:2.7rem}
+.control{background:#1b2947;border-radius:14px;padding:15px;margin:12px 0}.head{display:flex;justify-content:space-between;margin-bottom:10px}label{font-weight:650}output{color:var(--blue)}
+select{width:100%;padding:12px;background:#101a30;color:white;border:1px solid #ffffff30;border-radius:10px;font:inherit}input{width:100%;accent-color:var(--blue)}
+.hint{font-size:.76rem;color:var(--muted);line-height:1.5;margin:8px 0 0}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}button{padding:14px;border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}.primary{background:linear-gradient(135deg,#8bd2ff,#438fe0);color:#07172b}.secondary{background:#293958;color:white;border:1px solid #ffffff20}button:disabled{opacity:.45}.status{text-align:center;color:#7de0b2;min-height:1.5em;margin:14px 0 5px}.timer{text-align:center;font-size:1.3rem;font-weight:750;font-variant-numeric:tabular-nums}.notice{margin-top:20px;padding:14px;background:#ffffff09;border:1px solid #ffffff20;border-radius:12px;color:var(--muted);font-size:.78rem;line-height:1.7}.notice strong{color:white}footer{text-align:center;color:#8190ad;font-size:.72rem;margin-top:14px}
+</style></head><body><main>
+<header><div class="eyebrow">40 HZ AUDIO EXPERIENCE</div><h1>40Hz サウンド体験</h1><div class="sub">オルゴールのメロディーに40Hz変調を加えます</div></header>
+<div class="disc">♫</div>
+<div class="control"><div class="head"><label for="song">メロディー</label></div><select id="song"><option value="jingle">ジングルベル（オルゴール風）</option><option value="silent">きよしこの夜（オルゴール風）</option><option value="beep">シンプルなビープ音</option></select><p class="hint">市販の録音音源は使わず、ブラウザ内で音を合成します。</p></div>
+<div class="control"><div class="head"><label for="volume">全体の音量</label><output id="volout">5%</output></div><input id="volume" type="range" min="0" max="20" value="5"><p class="hint">端末側の音量も低めに設定してください。</p></div>
+<div class="control"><div class="head"><label for="depth">40Hz変調の強さ</label><output id="depout">10%</output></div><input id="depth" type="range" min="0" max="20" value="10"><p class="hint">0%は変調なし。数値を上げるほど音量の周期的な揺れが強くなります。</p></div>
+<div class="control"><div class="head"><label for="duration">再生時間</label></div><select id="duration"><option value="5">5分</option><option value="10" selected>10分</option><option value="20">20分</option><option value="30">30分</option></select></div>
+<div class="buttons"><button class="primary" id="start">▶ 再生</button><button class="secondary" id="pause" disabled>一時停止</button><button class="secondary" id="stop" disabled style="grid-column:1/-1">■ 停止</button></div>
+<div class="status" id="status" role="status" aria-live="polite">曲を選んで「再生」を押してください</div><div class="timer" id="timer">10:00</div>
+<div class="notice"><strong>大切な注意</strong><br>このアプリは40Hz振幅変調音を体験するもので、認知症の予防・治療効果を示すものではありません。音楽を40Hzで変調する方式は、研究で用いられる特定の刺激条件と同一とは限らず、効果も確認されていません。小音量から始め、不快感、耳鳴り、頭痛、めまいなどがあれば直ちに停止してください。</div>
+<footer>音声は端末内で生成されます。音声データの送信はありません。</footer>
 </main>
-
 <script>
-(() => {
-  "use strict";
-  const $ = (id) => document.getElementById(id);
-  const volume = $("volume");
-  const volumeValue = $("volumeValue");
-  const duration = $("duration");
-  const startButton = $("start");
-  const pauseButton = $("pause");
-  const stopButton = $("stop");
-  const status = $("status");
-  const timer = $("timer");
-  const visualizer = $("visualizer");
-
-  let audioContext = null;
-  let carrier = null;
-  let modulator = null;
-  let carrierGain = null;
-  let modulationGain = null;
-  let masterGain = null;
-  let state = "stopped";
-  let endAt = 0;
-  let remainingMs = 0;
-  let timerId = null;
-
-  const formatTime = (ms) => {
-    const seconds = Math.max(0, Math.ceil(ms / 1000));
-    return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-  };
-
-  function updateVolumeLabel() {
-    volumeValue.textContent = `${volume.value}%`;
-    if (masterGain && audioContext) {
-      masterGain.gain.setTargetAtTime(Number(volume.value) / 100, audioContext.currentTime, 0.03);
-    }
-  }
-
-  function updateTimer() {
-    const left = state === "playing" ? Math.max(0, endAt - Date.now()) : remainingMs;
-    timer.textContent = formatTime(left);
-    if (state === "playing" && left <= 0) stopPlayback(true);
-  }
-
-  function createSound() {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) throw new Error("このブラウザはWeb Audio APIに対応していません。");
-    audioContext = new AudioContextClass();
-
-    // 1,000Hzの搬送音を40Hzで振幅変調（変調度90%）。
-    carrier = audioContext.createOscillator();
-    carrier.type = "sine";
-    carrier.frequency.value = 1000;
-
-    carrierGain = audioContext.createGain();
-    carrierGain.gain.value = 0.5;
-
-    modulator = audioContext.createOscillator();
-    modulator.type = "sine";
-    modulator.frequency.value = 40;
-
-    modulationGain = audioContext.createGain();
-    modulationGain.gain.value = 0.45;
-
-    masterGain = audioContext.createGain();
-    masterGain.gain.value = Number(volume.value) / 100;
-
-    modulator.connect(modulationGain);
-    modulationGain.connect(carrierGain.gain);
-    carrier.connect(carrierGain);
-    carrierGain.connect(masterGain);
-    masterGain.connect(audioContext.destination);
-
-    carrier.start();
-    modulator.start();
-  }
-
-  function clearTimer() {
-    if (timerId !== null) window.clearInterval(timerId);
-    timerId = null;
-  }
-
-  async function startPlayback() {
-    try {
-      if (state === "paused" && audioContext) {
-        await audioContext.resume();
-        state = "playing";
-        endAt = Date.now() + remainingMs;
-      } else {
-        if (audioContext) await disposeAudio();
-        createSound();
-        await audioContext.resume();
-        remainingMs = Number(duration.value) * 60 * 1000;
-        endAt = Date.now() + remainingMs;
-        state = "playing";
-      }
-      status.textContent = "再生中です。音量に注意してください。";
-      visualizer.classList.add("playing");
-      startButton.disabled = true;
-      pauseButton.disabled = false;
-      pauseButton.textContent = "一時停止";
-      stopButton.disabled = false;
-      duration.disabled = true;
-      clearTimer();
-      timerId = window.setInterval(updateTimer, 250);
-      updateTimer();
-    } catch (error) {
-      status.textContent = error.message || "音声を開始できませんでした。";
-      await disposeAudio();
-    }
-  }
-
-  async function pausePlayback() {
-    if (state !== "playing" || !audioContext) return;
-    remainingMs = Math.max(0, endAt - Date.now());
-    await audioContext.suspend();
-    state = "paused";
-    clearTimer();
-    visualizer.classList.remove("playing");
-    status.textContent = "一時停止中です";
-    startButton.disabled = false;
-    startButton.textContent = "▶ 再開";
-    pauseButton.disabled = true;
-    updateTimer();
-  }
-
-  async function disposeAudio() {
-    if (audioContext) {
-      try { await audioContext.close(); } catch (_) {}
-    }
-    audioContext = carrier = modulator = carrierGain = modulationGain = masterGain = null;
-  }
-
-  async function stopPlayback(completed = false) {
-    clearTimer();
-    await disposeAudio();
-    state = "stopped";
-    remainingMs = 0;
-    visualizer.classList.remove("playing");
-    startButton.disabled = false;
-    startButton.textContent = "▶ 再生";
-    pauseButton.disabled = true;
-    pauseButton.textContent = "一時停止";
-    stopButton.disabled = true;
-    duration.disabled = false;
-    timer.textContent = "00:00";
-    status.textContent = completed ? "設定した時間が終了しました" : "停止しました";
-  }
-
-  volume.addEventListener("input", updateVolumeLabel);
-  duration.addEventListener("change", () => {
-    if (state === "stopped") timer.textContent = formatTime(Number(duration.value) * 60 * 1000);
-  });
-  startButton.addEventListener("click", startPlayback);
-  pauseButton.addEventListener("click", pausePlayback);
-  stopButton.addEventListener("click", () => stopPlayback(false));
-  window.addEventListener("pagehide", () => {
-    clearTimer();
-    if (audioContext) audioContext.close();
-  });
-
-  updateVolumeLabel();
-  timer.textContent = formatTime(Number(duration.value) * 60 * 1000);
+(()=>{'use strict';
+const $=id=>document.getElementById(id),song=$('song'),volume=$('volume'),depth=$('depth'),duration=$('duration');
+let ctx=null,master=null,base=null,mod=null,modGain=null,state='stopped',endAt=0,left=0,tick=null,sched=null,startAt=0,index=0,loop=0,chosen='';
+const beat=.34, melodies={
+jingle:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]],
+silent:[[67,2],[69,2],[67,2],[64,2],[67,2],[69,2],[67,2],[64,2],[74,2],[74,2],[71,4],[72,2],[72,2],[67,4],[69,2],[69,2],[72,2],[71,2],[69,2],[67,2],[69,2],[67,2],[64,4]],
+beep:[[76,1],[76,1],[76,1],[76,1],[76,1],[76,1],[76,1],[76,1]]
+};
+const hz=n=>440*Math.pow(2,(n-69)/12),fmt=ms=>{let s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function labels(){ $('volout').textContent=volume.value+'%';$('depout').textContent=depth.value+'%';if(master&&ctx)master.gain.setTargetAtTime(volume.value/100,ctx.currentTime,.04);if(base&&modGain&&ctx){base.offset.setTargetAtTime(1-depth.value/100,ctx.currentTime,.04);modGain.gain.setTargetAtTime(depth.value/100,ctx.currentTime,.04)}}
+function note(n,t,d,level){let f=hz(n),o=ctx.createOscillator(),o2=ctx.createOscillator(),e=ctx.createGain(),g=ctx.createGain();o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2.756;g.gain.value=level;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(1,t+.008);e.gain.exponentialRampToValueAtTime(.001,t+Math.max(.06,d*.88));o.connect(e);o2.connect(e);e.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+d+.03);o2.stop(t+d+.03)}
+function scheduleOne(i,t){let [n,b]=melodies[chosen][i],d=b*beat;if(chosen==='beep')note(n,t,Math.min(.16,d*.55),.5);else{note(n,t,d*.92,.32);note(n+12,t+.008,d*.48,.07)}}
+function ahead(){if(state!=='playing'||!ctx)return;let seq=melodies[chosen],total=seq.reduce((s,x)=>s+x[1]*beat,0),h=ctx.currentTime+.22;while(true){let t=startAt+loop*total+seq.slice(0,index).reduce((s,x)=>s+x[1]*beat,0);if(t>h)break;scheduleOne(index,Math.max(t,ctx.currentTime+.012));if(++index>=seq.length){index=0;loop++}}}
+function makeAudio(){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('このブラウザはWeb Audio APIに対応していません');ctx=new AC();master=ctx.createGain();master.gain.value=volume.value/100;master.connect(ctx.destination);base=ctx.createConstantSource();base.offset.value=1-depth.value/100;modGain=ctx.createGain();modGain.gain.value=depth.value/100;mod=ctx.createOscillator();mod.frequency.value=40;base.connect(master.gain);mod.connect(modGain);modGain.connect(master.gain);base.start();mod.start()}
+function clear(){if(tick)clearInterval(tick);if(sched)clearInterval(sched);tick=sched=null}
+async function dispose(){clear();if(ctx){try{await ctx.close()}catch(e){}}ctx=master=base=modGain=mod=null}
+function timerUpdate(){let ms=state==='playing'?Math.max(0,endAt-Date.now()):left;$('timer').textContent=fmt(ms);if(state==='playing'&&ms<=0)stop(true)}
+async function play(){try{if(state==='paused'&&ctx){await ctx.resume();state='playing';endAt=Date.now()+left}else{if(ctx)await dispose();makeAudio();await ctx.resume();chosen=song.value;startAt=ctx.currentTime+.12;index=0;loop=0;left=Number(duration.value)*60000;endAt=Date.now()+left;state='playing'}$('status').textContent='再生中です。心地よい音量に調整してください';$('start').disabled=true;$('start').textContent='▶ 再生';$('pause').disabled=false;$('stop').disabled=false;song.disabled=true;duration.disabled=true;clear();ahead();sched=setInterval(ahead,80);tick=setInterval(timerUpdate,250);timerUpdate()}catch(e){$('status').textContent=e.message;await dispose()}}
+async function pause(){if(state!=='playing'||!ctx)return;left=Math.max(0,endAt-Date.now());await ctx.suspend();state='paused';clear();$('status').textContent='一時停止中です';$('start').disabled=false;$('start').textContent='▶ 再開';$('pause').disabled=true;timerUpdate()}
+async function stop(done=false){await dispose();state='stopped';left=0;$('start').disabled=false;$('start').textContent='▶ 再生';$('pause').disabled=true;$('stop').disabled=true;song.disabled=false;duration.disabled=false;$('timer').textContent='00:00';$('status').textContent=done?'設定した時間が終了しました':'停止しました'}
+volume.addEventListener('input',labels);depth.addEventListener('input',labels);duration.addEventListener('change',()=>{if(state==='stopped')$('timer').textContent=fmt(duration.value*60000)});$('start').onclick=play;$('pause').onclick=pause;$('stop').onclick=()=>stop(false);window.addEventListener('pagehide',()=>{clear();if(ctx)ctx.close()});labels();$('timer').textContent=fmt(duration.value*60000);
 })();
-</script>
-</body>
-</html>
+</script></body></html>
